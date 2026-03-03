@@ -1,0 +1,22 @@
+# --- SEGURIDAD CRÍTICA (Ley 1581) ---
+# Ignora las llaves maestras de Firebase. NUNCA subas este archivo.
+credenciales.json
+Believe-App/credenciales.json
+
+# --- ENTORNOS VIRTUALES Y DEPENDENCIAS ---
+# Ignora el entorno de Python para que no pese el repo
+.venv/
+venv/
+ENV/
+
+# Ignora las librerías de Node
+node_modules/
+
+# --- ARCHIVOS DE SISTEMA Y LOGS ---
+.DS_Store
+Thumbs.db
+*.log
+
+# --- CACHÉ DE PYTHON ---
+__pycache__/
+*.py[cod]

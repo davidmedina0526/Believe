@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Believe — Registro de beneficiarios</title>
+<style>
+  /* Mobile-first, limpio y accesible */
+  *{box-sizing:border-box;}
+  :root{
+    --accent:#ff7900;
+    --muted:#6b7280;
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --error:#dc2626;
+    --radius:12px;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:var(--bg);color:#0f172a}
+  .container{max-width:900px;margin:15px auto;padding:16px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,0.06);padding:18px}
+  header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .logo{
+    width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7dd3fc);
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;
+  }
+  h1{font-size:1.25rem;margin:0}
+  p.lead{color:var(--muted);margin:8px 0 16px;font-size:0.95rem}
+  /* consent area */
+  .consent{display:flex;flex-direction:column;gap:12px}
+  .consent .checkbox-row{display:flex;gap:10px;align-items:flex-start}
+  .consent label{font-size:0.95rem}
+  a.lawlink{color:var(--accent);text-decoration:underline}
+  .actions{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
+  button{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+  button:disabled{opacity:0.5;cursor:not-allowed}
+  .secondary{background:transparent;color:var(--accent);border:1px solid rgba(37,99,235,0.12)}
+  /* form */
+  form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .field{flex:1 1 100%}
+  label.field-label{display:block;font-size:0.85rem;color:var(--muted);margin-bottom:6px}
+  input[type="text"], input[type="email"], input[type="date"], select{
+    width:100%;padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:0.95rem;
+  }
+  .error{color:var(--error);font-size:0.85rem;margin-top:6px}
+  .hidden{display:none}
+  footer.small{font-size:0.82rem;color:var(--muted);margin-top:10px}
+  /* responsive adjustments */
+  @media(min-width:720px){
+    .row .field{flex:1 1 0;min-width:0;}
+    .row{display:flex;gap:10px;}
+    .row .field:not(.wide){flex-basis:calc(50% - 5px);}
+    .wide{flex-basis:100%;}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" id="step-consent">
+      <header>
+        <img src="believe-logo.png" alt="Logo de Believe" style="height:85px;width:auto"/>
+        <div>
+          <h1>Bienvenido a Believe</h1>
+          <p class="lead">Gracias por tu interés en participar. Antes de continuar necesitamos tu autorización para recolectar y tratar tus datos personales.</p>
+        </div>
+      </header>
+
+      <div class="consent" aria-live="polite">
+        <div class="checkbox-row">
+          <input type="checkbox" id="consent-collect" />
+          <div>
+            <label for="consent-collect">
+              <strong>Autorizo de manera libre, previa, expresa e informada al proyecto Believe</strong> para recolectar, almacenar, usar y actualizar mis datos personales, incluyendo datos sensibles, con el fin de gestionar programas sociales, capacitaciones y comunicaciones relacionadas con el proyecto.
+            </label>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="consent-rights" />
+          <div>
+            <label for="consent-rights">
+              <strong>Declaro que conozco mis derechos</strong> a conocer, actualizar, rectificar y suprimir mis datos (para más información sobre la Ley de protección de datos, visita el sitio oficial: <a class="lawlink" href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981" target="_blank" rel="noopener">Ley 1581 de 2012</a>).
+            </label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <div style="color:var(--muted);font-size:0.9rem">Debes aceptar ambas casillas para continuar</div>
+          <button id="btn-continue" disabled>Continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM STEP -->
+    <div class="card hidden" id="step-form" aria-hidden="true">
+      <h2 style="margin-top:0">Formulario de registro</h2>
+      <p class="lead">Por favor completa tus datos. Todos los campos son obligatorios.</p>
+
+      <form id="registrationForm" novalidate>
+        <div class="row">
+          <div class="field">
+            <label class="field-label">Tipo de documento</label>
+            <select id="tipo_documento" required>
+              <option value="">Selecciona...</option>
+              <option>CC</option>
+              <option>TI</option>
+              <option>CE</option>
+              <option>Pasaporte</option>
+            </select>
+            <div class="error hidden" data-error-for="tipo_documento"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Número de documento</label>
+            <input id="numero_documento" type="text" inputmode="numeric" autocomplete="off" required placeholder="Tu número de documento" />
+            <div class="error hidden" data-error-for="numero_documento"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Nombres completos</label>
+            <input id="nombres" type="text" autocomplete="name" required placeholder="Ej. Ana María" />
+            <div class="error hidden" data-error-for="nombres"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Apellidos completos</label>
+            <input id="apellidos" type="text" autocomplete="family-name" required placeholder="Ej. Pérez Gómez" />
+            <div class="error hidden" data-error-for="apellidos"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Fecha de nacimiento</label>
+            <input id="fecha_nacimiento" type="date" required />
+            <div class="error hidden" data-error-for="fecha_nacimiento"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Género</label>
+            <select id="genero" required>
+              <option value="">Selecciona...</option>
+              <option>Masculino</option>
+              <option>Femenino</option>
+              <option>Otro</option>
+            </select>
+            <div class="error hidden" data-error-for="genero"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Número de teléfono / celular</label>
+            <input id="telefono" type="text" inputmode="tel" required placeholder="Ej. 3001234567" />
+            <div class="error hidden" data-error-for="telefono"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Email</label>
+            <input id="email" type="email" required placeholder="ejemplo@correo.com" />
+            <div class="error hidden" data-error-for="email"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Dirección de residencia</label>
+            <input id="direccion" type="text" required placeholder="Calle 123 #45-67" />
+            <div class="error hidden" data-error-for="direccion"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Localidad de residencia</label>
+            <input id="localidad" type="text" required placeholder="Ej. Suba" />
+            <div class="error hidden" data-error-for="localidad"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Barrio de residencia</label>
+            <input id="barrio" type="text" required placeholder="Ej. Villa María" />
+            <div class="error hidden" data-error-for="barrio"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">¿Eres beneficiario de puntaje del Sisbén?</label>
+            <select id="sisben_beneficiario" required>
+              <option value="">Selecciona...</option>
+              <option value="si">Sí</option>
+              <option value="no">No</option>
+            </select>
+            <div class="error hidden" data-error-for="sisben_beneficiario"></div>
+          </div>
+
+          <div class="field wide hidden" id="sisben_score_container">
+            <label class="field-label">¿Cuál es tu puntaje del Sisbén?</label>
+            <input id="sisben_score" type="text" placeholder="Ej. A5, B12" />
+            <div class="error hidden" data-error-for="sisben_score"></div>
+          </div>
+
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px;justify-content:space-between;align-items:center;">
+          <div style="color:var(--muted);font-size:0.9rem;">Revisa bien tu información antes de enviarla</div>
+          <div>
+              <button style="margin:5px;" type="button" id="btn-back" class="secondary">Volver</button>
+              <button style="margin:5px;" id="btn-submit" type="submit">Enviar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- THANK YOU STEP -->
+    <div class="card hidden" id="step-thanks" aria-hidden="true">
+      <h2>¡Gracias!</h2>
+      <p class="lead">Tu formulario fue recibido correctamente. Nos pondremos en contacto cuando haya novedades.</p>
+      <p>Síguenos en Instagram para mantenerte conectado:</p>
+      <p><a id="instagramLink" href="https://instagram.com/" target="_blank" rel="noopener" class="lawlink">Visitar perfil de Instagram</a></p>
+      <p>Únete a nuestro grupo de WhatsApp:</p>
+      <p><a id="whatsappLink" href="https://wa.me/573001234567" target="_blank" rel="noopener" class="lawlink">Unirse al grupo de WhatsApp</a></p>
+    </div>
+
+    <footer class="small">Al enviar tus datos, aceptas el tratamiento descrito previamente y ejercitar tus derechos conforme a la <a class="lawlink" href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981" target="_blank" rel="noopener">Ley 1581 de 2012</a>.</footer>
+  </div>
+
+<script type="module">
+  // 1. Imports para entorno web (CDN)
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  // 2. Configuración de Firebase (Tus credenciales actuales)
+  const firebaseConfig = {
+    apiKey: "AIzaSyAMENS3hY6FhfSkD3rQMODA2tEg6sivGww",
+    authDomain: "believe-db.firebaseapp.com",
+    projectId: "believe-db",
+    storageBucket: "believe-db.firebasestorage.app",
+    messagingSenderId: "152399331801",
+    appId: "1:152399331801:web:bbbf6a4fc402331131d9c8"
+  };
+
+  // Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ---------- Variables y Expresiones Regulares ----------
+  const onlyLettersRegex = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/;
+  const onlyDigitsRegex = /^\d+$/;
+  const alphaNumRegex = /^[A-Za-z0-9\-_.#]+$/;
+  const sisbenRegex = /^[A-Da-d](?:[1-9]|1\d|2[0-1])$/;
+
+  // Referencias a elementos de la UI
+  const cbCollect = document.getElementById('consent-collect');
+  const cbRights = document.getElementById('consent-rights');
+  const btnContinue = document.getElementById('btn-continue');
+  const btnSubmit = document.getElementById('btn-submit');
+  const form = document.getElementById('registrationForm');
+  
+  const stepConsent = document.getElementById('step-consent');
+  const stepForm = document.getElementById('step-form');
+  const stepThanks = document.getElementById('step-thanks');
+  const btnBack = document.getElementById('btn-back');
+
+  // Mapeo de Inputs para acceso rápido
+  const inputs = {
+    tipo_documento: document.getElementById('tipo_documento'),
+    numero_documento: document.getElementById('numero_documento'),
+    nombres: document.getElementById('nombres'),
+    apellidos: document.getElementById('apellidos'),
+    fecha_nacimiento: document.getElementById('fecha_nacimiento'),
+    genero: document.getElementById('genero'),
+    telefono: document.getElementById('telefono'),
+    email: document.getElementById('email'),
+    direccion: document.getElementById('direccion'),
+    localidad: document.getElementById('localidad'),
+    barrio: document.getElementById('barrio'),
+    sisben_beneficiario: document.getElementById('sisben_beneficiario'),
+    sisben_score: document.getElementById('sisben_score')
+  };
+
+  // ---------- Lógica de Navegación ----------
+
+  function updateContinueState() {
+    btnContinue.disabled = !(cbCollect.checked && cbRights.checked);
+  }
+
+  cbCollect.addEventListener('change', updateContinueState);
+  cbRights.addEventListener('change', updateContinueState);
+
+  btnContinue.addEventListener('click', () => {
+    stepConsent.classList.add('hidden');
+    stepForm.classList.remove('hidden');
+    stepForm.removeAttribute('aria-hidden');
+    window.scrollTo(0, 0);
+  });
+
+  btnBack.addEventListener('click', () => {
+    stepForm.classList.add('hidden');
+    stepConsent.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  // ---------- Lógica de Campos Dinámicos ----------
+
+  const sisbenContainer = document.getElementById('sisben_score_container');
+  inputs.sisben_beneficiario.addEventListener('change', () => {
+    if (inputs.sisben_beneficiario.value === 'si') {
+      sisbenContainer.classList.remove('hidden');
+      inputs.sisben_score.setAttribute('required', 'required');
+    } else {
+      sisbenContainer.classList.add('hidden');
+      inputs.sisben_score.removeAttribute('required');
+      inputs.sisben_score.value = '';
+      clearError('sisben_score');
+    }
+  });
+
+  // Ajuste de reglas de documento (Letras vs Números)
+  inputs.tipo_documento.addEventListener('change', () => {
+    inputs.numero_documento.value = '';
+    const type = inputs.tipo_documento.value;
+    if (type === 'CE' || type === 'Pasaporte') {
+      inputs.numero_documento.setAttribute('inputmode', 'text');
+      inputs.numero_documento.placeholder = "Ej. AB12345#";
+    } else {
+      inputs.numero_documento.setAttribute('inputmode', 'numeric');
+      inputs.numero_documento.placeholder = "Solo números";
+    }
+  });
+
+  // ---------- Funciones de Validación ----------
+
+  function showError(fieldName, message) {
+    const el = document.querySelector(`[data-error-for="${fieldName}"]`);
+    if (el) { el.textContent = message; el.classList.remove('hidden'); }
+  }
+
+  function clearError(fieldName) {
+    const el = document.querySelector(`[data-error-for="${fieldName}"]`);
+    if (el) { el.textContent = ''; el.classList.add('hidden'); }
+  }
+
+  function validateAll() {
+    let ok = true;
+
+    if (!inputs.tipo_documento.value) { showError('tipo_documento', 'Selecciona un tipo de documento.'); ok = false; } else clearError('tipo_documento');
+
+    const numDoc = inputs.numero_documento.value.trim();
+    const type = inputs.tipo_documento.value;
+    const isValidDoc = (type === 'CE' || type === 'Pasaporte') ? alphaNumRegex.test(numDoc) : onlyDigitsRegex.test(numDoc);
+    if (!numDoc || !isValidDoc) { showError('numero_documento', 'Campo vacío / Documento no válido.'); ok = false; } else clearError('numero_documento');
+
+    if (!onlyLettersRegex.test(inputs.nombres.value) || inputs.nombres.value.trim().length < 2) { showError('nombres', 'Campo vacío / Mínimo 2 letras.'); ok = false; } else clearError('nombres');
+    
+    if (!onlyLettersRegex.test(inputs.apellidos.value) || inputs.apellidos.value.trim().length < 2) { showError('apellidos', 'Campo vacío / Mínimo 2 letras.'); ok = false; } else clearError('apellidos');
+
+    if (!inputs.fecha_nacimiento.value) { showError('fecha_nacimiento', 'Campo requerido.'); ok = false; } else {
+      const dob = new Date(inputs.fecha_nacimiento.value);
+      if (dob > new Date()) { showError('fecha_nacimiento', 'No puede ser futura.'); ok = false; } else clearError('fecha_nacimiento');
+    }
+
+    if (!inputs.genero.value) { showError('genero', 'Selecciona un género.'); ok = false; } else clearError('genero');
+    if (inputs.telefono.value.trim().length < 7) { showError('telefono', 'Campo vacío / Número inválido.'); ok = false; } else clearError('telefono');
+    if (!inputs.email.checkValidity()) { showError('email', 'Campo vacío / Email inválido.'); ok = false; } else clearError('email');
+    if (!inputs.direccion.value.trim()) { showError('direccion', 'Campo requerido.'); ok = false; } else clearError('direccion');
+    if (!onlyLettersRegex.test(inputs.localidad.value)) { showError('localidad', 'Campo vacío / Solo letras.'); ok = false; } else clearError('localidad');
+    if (!onlyLettersRegex.test(inputs.barrio.value)) { showError('barrio', 'Campo vacío / Solo letras.'); ok = false; } else clearError('barrio');
+    if (!inputs.sisben_beneficiario.value) { showError('sisben_beneficiario', 'Selecciona una opción.'); ok = false; } else clearError('sisben_beneficiario');
+
+    if (inputs.sisben_beneficiario.value === 'si') {
+      if (!sisbenRegex.test(inputs.sisben_score.value.trim())) {
+        showError('sisben_score', 'Campo vacío / Formato inválido (letra A-D, número 1-21).'); ok = false;
+      } else clearError('sisben_score');
+    }
+
+    return ok;
+  }
+
+  // ---------- PROCESO DE ENVÍO FINAL ----------
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // 1. Ejecutar todas las validaciones
+    const isFormValid = validateAll();
+    if (!isFormValid) {
+      const firstError = document.querySelector('.error:not(.hidden)');
+      if (firstError) firstError.previousElementSibling?.focus?.();
+      return;
+    }
+
+    // 2. Preparar UI para el envío
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = "Enviando...";
+
+    try {
+      // 3. Construir el objeto de datos
+      const payload = {
+        tipo_documento: inputs.tipo_documento.value,
+        numero_documento: inputs.numero_documento.value.trim(),
+        nombres: inputs.nombres.value.trim(),
+        apellidos: inputs.apellidos.value.trim(),
+        fecha_nacimiento: inputs.fecha_nacimiento.value,
+        genero: inputs.genero.value,
+        telefono: inputs.telefono.value.trim(),
+        email: inputs.email.value.trim(),
+        direccion: inputs.direccion.value.trim(),
+        localidad: inputs.localidad.value.trim(),
+        barrio: inputs.barrio.value.trim(),
+        sisben_beneficiario: inputs.sisben_beneficiario.value,
+        sisben_score: inputs.sisben_beneficiario.value === 'si' ? inputs.sisben_score.value.trim().toUpperCase() : null,
+        fecha_registro: serverTimestamp(),
+        politica_aceptada: true
+      };
+
+      // 4. Guardar en Firebase
+      await addDoc(collection(db, "beneficiarios"), payload);
+
+      // 5. Éxito: Mostrar pantalla final
+      stepForm.classList.add('hidden');
+      stepThanks.classList.remove('hidden');
+      stepThanks.removeAttribute('aria-hidden');
+      window.scrollTo(0, 0);
+
+    } catch (error) {
+      console.error("Error al guardar en Firebase:", error);
+      alert("Hubo un problema técnico al enviar tus datos. Intenta más tarde.");
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = "Enviar";
+    }
+  });
+
+  // Configuración de Instagram
+  document.getElementById('instagramLink').href = "https://www.instagram.com/believeproyectosocial?igsh=MXIwYTBhZm5pdTJveg==";
+
+  // Configuración de WhatsApp
+  document.getElementById('whatsappLink').href = "https://chat.whatsapp.com/DYuEQKmXjkG2cdWrtnGOqL?mode=gi_t";
+
+</script>
